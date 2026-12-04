@@ -14,6 +14,7 @@ var S = {
   inv: { q: "", cat: "", cond: "" },
   hist: "b",
   hq: "",
+  hr: "",
   iss: { st: "", cat: "" },
   sel: 0,
   cat: "Hardware",
@@ -214,6 +215,9 @@ var BD = {
 var $ = function (s) {
   return document.querySelector(s);
 };
+function isAdmin(u) {
+  return String((u && u.role) || "").toLowerCase() === "admin";
+}
 function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
     return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
@@ -226,6 +230,25 @@ function fd(d) {
   if (!d) return "—";
   var p = d.split("-");
   return p[1] + "/" + p[2] + "/" + p[0];
+}
+function fs(d) {
+  if (!d) return "—";
+  var p = d.split("-");
+  return p[1] + "/" + p[2];
+}
+function inRange(d) {
+  if (!S.hr) return true;
+  var t = new Date(TODAY + "T00:00:00"),
+    from;
+  if (S.hr === "Last 7 days") {
+    from = new Date(t);
+    from.setDate(from.getDate() - 7);
+  } else if (S.hr === "Last 30 days") {
+    from = new Date(t);
+    from.setDate(from.getDate() - 30);
+  } else from = new Date(t.getFullYear(), t.getMonth(), 1);
+  var x = new Date(d + "T00:00:00");
+  return x >= from && x <= t;
 }
 function eqn(id) {
   var e = S.eq.filter(function (x) {
@@ -335,8 +358,11 @@ async function login() {
     return;
   }
   $("#lerr").hidden = true;
+  u.id = u.id || u._id;
+  u.name = u.name || u.username || u.email;
+  u.short = u.short || u.username || u.name;
   S.user = u;
-  S.view = u.role === "Admin" ? "dashboard" : "equipment";
+  S.view = isAdmin(u) ? "dashboard" : "equipment";
   S.msg = "";
   S.menu = false;
   $("#login").hidden = true;
@@ -354,11 +380,25 @@ function logout() {
 /* ---------- shell ---------- */
 function render() {
   var u = S.user,
-    adm = u.role === "Admin",
+    adm = isAdmin(u),
     m = MENU[adm ? "admin" : "user"];
   var title = m.filter(function (x) {
     return x[0] === S.view;
   })[0][1];
+  var TITLES = {
+    inventory: "Equipment Inventory",
+    requests: "Borrowing Requests",
+    returns: "Borrowed Items",
+    issues: "Reported Issues",
+  };
+  if (adm && TITLES[S.view]) title = TITLES[S.view];
+  var right = adm
+    ? S.view === "dashboard"
+      ? '<span class="user">' + esc(u.name) + "</span>"
+      : S.view === "inventory"
+      ? '<button class="btn y" data-act="eqForm" data-id="0">+ Add Equipment</button>'
+      : ""
+    : '<span class="user">' + esc(u.name) + " · " + u.role + "</span>";
   $("#app").innerHTML =
     '<div class="mbar"><button class="burger" data-act="openMenu" aria-label="Open menu">☰</button>' +
     '<div class="logo">Lab<span>Track</span></div><span class="mrole">' +
@@ -385,14 +425,12 @@ function render() {
         );
       })
       .join("") +
-    '<button class="i" data-act="logout" style="margin-top:24px">Log out</button></nav>' +
+    '<button class="i out" data-act="logout">Log out</button></nav>' +
     '<main class="main"><div class="top"><h3>' +
     title +
-    '</h3><span class="user">' +
-    esc(u.name) +
-    " · " +
-    u.role +
-    '</span></div><div id="view">' +
+    "</h3>" +
+    right +
+    '</div><div id="view">' +
     V[S.view]() +
     "</div></main>";
 }
@@ -547,11 +585,7 @@ var V = {
       pe +
       '</b><span>Pending requests</span></div><div class="stat r"><b>' +
       (od + oi) +
-      "</b><span>Overdue / open issues (" +
-      od +
-      " + " +
-      oi +
-      ")</span></div></div>" +
+      "</b><span>Overdue / open issues</span></div></div>" +
       '<div class="grid g2" style="margin-top:12px"><div class="card"><h4>Recent Borrowing Activity</h4>' +
       tbl(
         ["User", "Item", "Status"],
@@ -595,13 +629,13 @@ var V = {
   },
   inventory: function () {
     return (
-      '<div class="row"><input id="iq" placeholder="Search…" value="' +
+      '<div class="row fl"><input id="iq" placeholder="Search…" value="' +
       esc(S.inv.q) +
       '"><select id="ic">' +
       opts(cats(), S.inv.cat, "All categories") +
       '</select><select id="id">' +
       opts(COND, S.inv.cond, "All conditions") +
-      '</select><button class="btn y" data-act="eqForm" data-id="0">+ Add Equipment</button></div><div id="invt">' +
+      '</select></div><div id="invt">' +
       invTable() +
       "</div>"
     );
@@ -646,7 +680,7 @@ var V = {
               "</td><td>" +
               esc(r.purpose) +
               "</td><td>" +
-              fd(r.due) +
+              fs(r.due) +
               "</td><td>" +
               bd(stat(r)) +
               "</td><td>" +
@@ -676,7 +710,7 @@ var V = {
             "</td><td>" +
             r.qty +
             "</td><td>" +
-            fd(r.due) +
+            fs(r.due) +
             "</td><td>" +
             bd(stat(r)) +
             '</td><td><button class="btn" data-act="retForm" data-id="' +
@@ -689,7 +723,7 @@ var V = {
   },
   issues: function () {
     return (
-      '<div class="row"><select id="sf">' +
+      '<div class="row fl"><select id="sf">' +
       opts(
         ["Reported", "In progress", "Resolved", "Unrepairable"],
         S.iss.st,
@@ -732,7 +766,7 @@ var V = {
               "</td><td>" +
               esc(i.by) +
               "</td><td>" +
-              fd(i.date) +
+              fs(i.date) +
               "</td><td>" +
               bd(i.st) +
               '</td><td><select data-chg="issst" data-id="' +
@@ -740,7 +774,8 @@ var V = {
               '" style="margin:0">' +
               opts(
                 ["Reported", "In progress", "Resolved", "Unrepairable"],
-                i.st
+                "",
+                "Set status"
               ) +
               "</select></td></tr>"
             );
@@ -753,11 +788,13 @@ var V = {
   history: function () {
     var b = S.hist === "b";
     return (
-      '<div class="row"><button class="btn' +
+      '<div class="row fl"><button class="btn' +
       (b ? "" : " o") +
       '" data-act="hist" data-h="b">Borrowing</button><button class="btn' +
       (b ? " o" : "") +
-      '" data-act="hist" data-h="i">Issues</button><input id="hq" placeholder="Search user / equipment…" value="' +
+      '" data-act="hist" data-h="i">Issues</button><select id="hr">' +
+      opts(["Last 7 days", "Last 30 days", "This month"], S.hr, "Date range") +
+      '</select><input id="hq" placeholder="Search user / equipment…" value="' +
       esc(S.hq) +
       '"></div><div id="hist">' +
       histTable() +
@@ -887,7 +924,10 @@ function histTable() {
       ],
       S.rq
         .filter(function (r) {
-          return !q || (r.user + eqn(r.eq)).toLowerCase().indexOf(q) > -1;
+          return (
+            inRange(r.req) &&
+            (!q || (r.user + eqn(r.eq)).toLowerCase().indexOf(q) > -1)
+          );
         })
         .map(function (r) {
           return (
@@ -898,11 +938,11 @@ function histTable() {
             "</td><td>" +
             r.qty +
             "</td><td>" +
-            fd(r.req) +
+            fs(r.req) +
             "</td><td>" +
-            fd(r.due) +
+            fs(r.due) +
             "</td><td>" +
-            fd(r.ret) +
+            fs(r.ret) +
             "</td><td>" +
             esc(r.cond || "—") +
             "</td><td>" +
@@ -916,7 +956,10 @@ function histTable() {
     ["User", "Category", "Type", "Item", "Room", "Date", "Status"],
     S.is
       .filter(function (r) {
-        return !q || (r.by + r.item).toLowerCase().indexOf(q) > -1;
+        return (
+          inRange(r.date) &&
+          (!q || (r.by + r.item).toLowerCase().indexOf(q) > -1)
+        );
       })
       .map(function (r) {
         return (
@@ -931,7 +974,7 @@ function histTable() {
           "</td><td>" +
           esc(r.room) +
           "</td><td>" +
-          fd(r.date) +
+          fs(r.date) +
           "</td><td>" +
           bd(r.st) +
           "</td></tr>"
@@ -942,10 +985,11 @@ function histTable() {
 }
 
 /* ---------- modals ---------- */
-function modal(h) {
+function modal(h, cls) {
   var m = $("#modal");
   m.className = "modal";
-  m.innerHTML = "<div>" + h + "</div>";
+  m.innerHTML =
+    "<div" + (cls ? ' class="' + cls + '"' : "") + ">" + h + "</div>";
   m.hidden = false;
 }
 function closeM() {
@@ -959,25 +1003,30 @@ function eqForm(id) {
     room: ROOMS[0],
     total: 1,
     cond: "Good",
+    desc: "",
   };
   modal(
     "<h4>" +
       (id ? "Edit" : "Add") +
-      ' Equipment</h4><div id="merr" class="msg er" hidden></div><div class="grid g2"><div><label>Name</label><input id="mn" value="' +
+      ' Equipment</h4><div id="merr" class="msg er" hidden></div>' +
+      '<div class="grid g3"><div><label>Name</label><input id="mn" value="' +
       esc(e.name) +
-      '"><label>Category</label><input id="mc" value="' +
-      esc(e.cat) +
-      '"><label>Serial number</label><input id="ms" value="' +
+      '"></div><div><label>Serial number</label><input id="ms" value="' +
       esc(e.serial) +
+      '"></div><div><label>Total quantity</label><input id="mt" type="number" min="1" value="' +
+      e.total +
+      '"></div><div><label>Category</label><input id="mc" value="' +
+      esc(e.cat) +
       '"></div><div><label>Lab room</label><select id="mr">' +
       opts(ROOMS, e.room) +
-      '</select><label>Total quantity</label><input id="mt" type="number" min="1" value="' +
-      e.total +
-      '"><label>Condition</label><select id="mo">' +
+      '</select></div><div><label>Condition</label><select id="mo">' +
       opts(COND, e.cond) +
-      '</select></div></div><button class="btn" data-act="saveEq" data-id="' +
+      '</select></div></div><label>Description</label><input id="md" value="' +
+      esc(e.desc) +
+      '"><button class="btn" data-act="saveEq" data-id="' +
       id +
-      '">Save</button> <button class="btn o" data-act="closeM">Cancel</button>'
+      '">Save</button> <button class="btn o" data-act="closeM">Cancel</button>',
+    "wide"
   );
 }
 function retForm(id) {
@@ -1126,6 +1175,7 @@ var A = {
     }
     e.room = $("#mr").value;
     e.cond = $("#mo").value;
+    e.desc = $("#md").value.trim();
     closeM();
     render();
   },
@@ -1246,11 +1296,16 @@ document.addEventListener("change", function (ev) {
   } else if (i === "cf") {
     S.iss.cat = t.value;
     render();
+  } else if (i === "hr") {
+    S.hr = t.value;
+    $("#hist").innerHTML = histTable();
   } else if (t.dataset.chg === "issst") {
-    S.is.filter(function (x) {
-      return x.id == t.dataset.id;
-    })[0].st = t.value;
-    render();
+    if (t.value) {
+      S.is.filter(function (x) {
+        return x.id == t.dataset.id;
+      })[0].st = t.value;
+      render();
+    }
   }
 });
 $("#lgo").onclick = login;
