@@ -5,19 +5,24 @@ import express from "express";
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 import User from "./models/User.js";
+import { signToken } from "./auth.js";
+import apiRouter from "./routes.js";
 
 const app = express();
 app.use(express.json());
 
 app.post("/api/register", async (req, res) => {
-  const { username = "", email = "", password = "", role } = req.body;
-  const un = String(username).trim();
+  const { name = "", email = "", password = "", role, course = "", section = "" } = req.body;
+  const nm = String(name).trim().replace(/\s+/g, " ");
   const em = String(email).trim().toLowerCase();
+  const isStudent = role !== "Professor";
+  const cs = String(course).trim();
+  const sec = String(section).trim();
   const errors = {};
 
-  if (!un) errors.username = "Please enter a username.";
-  else if (await User.exists({ usernameLower: un.toLowerCase() }))
-    errors.username = "This username is already taken.";
+  if (!nm) errors.name = "Please enter your full name.";
+  if (isStudent && !cs) errors.course = "Please enter your course.";
+  if (isStudent && !sec) errors.section = "Please enter your section.";
 
   if (!/^[^\s@]+@cvsu\.edu\.ph$/.test(em))
     errors.email = "Please use your CvSU email (@cvsu.edu.ph).";
@@ -30,13 +35,12 @@ app.post("/api/register", async (req, res) => {
   if (Object.keys(errors).length) return res.status(400).json({ errors });
 
   await User.create({
-    username: un,
-    usernameLower: un.toLowerCase(),
+    name: nm,
     email: em,
     passwordHash: await bcrypt.hash(String(password), 10),
-    name: un,
-    short: un,
-    role: role === "Professor" ? "Professor" : "Student",
+    role: isStudent ? "Student" : "Professor",
+    course: isStudent ? cs : "",
+    section: isStudent ? sec : "",
   });
   res.status(201).json({ ok: true });
 });
@@ -47,8 +51,25 @@ app.post("/api/login", async (req, res) => {
   const ok = user && (await bcrypt.compare(String(req.body.password || ""), user.passwordHash));
   if (!ok) return res.status(401).json({ message: "Invalid email or password." });
   res.json({
-    user: { id: user._id, email: user.email, name: user.name, short: user.short, role: user.role },
+    token: signToken(user._id),
+    user: {
+      id: user._id,
+      email: user.email,
+      name: user.name,
+      role: user.role,
+      course: user.course,
+      section: user.section,
+    },
   });
+});
+
+app.use("/api", apiRouter);
+
+app.use((err, req, res, next) => {
+  if (err.name === "CastError") return res.status(404).json({ message: "Not found." });
+  if (err.status && err.status < 500) return res.status(err.status).json({ message: "Bad request." });
+  console.error(err);
+  res.status(500).json({ message: "Server error." });
 });
 
 console.log("Connecting to MongoDB...");
@@ -59,6 +80,8 @@ try {
   process.exit(1);
 }
 console.log("MongoDB connected");
+// Older versions had a unique username index that would block new sign-ups.
+await User.collection.dropIndex("usernameLower_1").catch(() => {});
 
 const port = process.env.PORT || 5000;
 app.listen(port, () => console.log("API running on http://localhost:" + port));

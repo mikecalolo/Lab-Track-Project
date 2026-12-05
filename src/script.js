@@ -4,12 +4,44 @@ export function initLabTrack() {
   if (started) return;
   started = true;
 
-var TODAY = "2026-11-24";
+var clkStyle = document.createElement("style");
+clkStyle.textContent = [
+  ".clk{cursor:pointer}.clk:hover td{background:#eef6f0}",
+  ".modal>div.dt{padding:0;border:0;max-width:600px;border-radius:14px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.3)}",
+  ".dt-head{display:flex;align-items:center;gap:12px;padding:16px 20px;background:var(--g);color:#fff}",
+  ".dt-title{flex:1;min-width:0}",
+  ".dt-title h4{margin:0;color:#fff;font-size:17px}",
+  ".dt-title small{display:block;opacity:.85;font-size:12.5px;margin-top:2px}",
+  ".dt-x{background:none;border:0;color:#fff;font-size:18px;line-height:1;cursor:pointer;opacity:.8;padding:4px}",
+  ".dt-x:hover{opacity:1}",
+  ".dt-body{padding:18px 20px;max-height:68vh;overflow:auto}",
+  ".dt-info{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;background:var(--bg);border:1px solid var(--gl);border-radius:10px;padding:14px 16px;margin-bottom:16px}",
+  ".dt-info .k{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--m);margin-bottom:3px}",
+  ".dt-info b{font-size:14px;font-weight:600;color:var(--t);word-break:break-word}",
+  ".dt-lab{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--m);margin-bottom:6px}",
+  ".dt-box{border:1px solid var(--b);border-left:4px solid var(--y);border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word;background:#fffdf5;margin-bottom:16px}",
+  ".dt-body select{margin:0}",
+  ".dt-foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:14px 20px;border-top:1px solid var(--b);background:var(--bg)}",
+  ".dt-foot .btn{padding:9px 20px;font-size:13px}",
+  "@media(max-width:520px){.dt-info{grid-template-columns:1fr}}",
+  "@media(min-width:761px){.side{position:sticky;top:0;height:100vh;align-self:flex-start;overflow-y:auto}}",
+].join("");
+document.head.appendChild(clkStyle);
+
+var TODAY = (function () {
+  var d = new Date();
+  return (
+    d.getFullYear() +
+    "-" +
+    ("0" + (d.getMonth() + 1)).slice(-2) +
+    "-" +
+    ("0" + d.getDate()).slice(-2)
+  );
+})();
 var S = {
   user: null,
   view: "",
   menu: false,
-  nid: 100,
   f: { q: "", cat: "", av: "" },
   inv: { q: "", cat: "", cond: "" },
   hist: "b",
@@ -19,148 +51,10 @@ var S = {
   sel: 0,
   cat: "Hardware",
   msg: "",
-  eq: [
-    {
-      id: 1,
-      name: "Arduino Uno R3 Kit",
-      cat: "Electronics",
-      serial: "AR-0012",
-      room: "CEIT Lab 2",
-      total: 10,
-      avail: 8,
-      cond: "Good",
-    },
-    {
-      id: 2,
-      name: "Projector",
-      cat: "AV",
-      serial: "PJ-0003",
-      room: "CEIT Lab 1",
-      total: 2,
-      avail: 0,
-      cond: "Under repair",
-    },
-    {
-      id: 3,
-      name: "Desktop PC-05",
-      cat: "Computer",
-      serial: "PC-0005",
-      room: "CEIT Lab 3",
-      total: 1,
-      avail: 1,
-      cond: "Good",
-    },
-    {
-      id: 4,
-      name: "Multimeter",
-      cat: "Electronics",
-      serial: "MM-0021",
-      room: "CEIT Lab 2",
-      total: 6,
-      avail: 6,
-      cond: "Good",
-    },
-  ],
-  rq: [
-    {
-      id: 1,
-      uid: 1,
-      user: "E. Benito",
-      role: "Student",
-      eq: 1,
-      qty: 1,
-      purpose: "Class activity",
-      req: "2026-11-11",
-      due: "2026-11-18",
-      st: "Pending",
-      ret: "",
-      cond: "",
-    },
-    {
-      id: 2,
-      uid: 1,
-      user: "E. Benito",
-      role: "Student",
-      eq: 4,
-      qty: 2,
-      purpose: "Circuits lab",
-      req: "2026-11-02",
-      due: "2026-11-09",
-      st: "Returned",
-      ret: "2026-11-09",
-      cond: "Good",
-    },
-    {
-      id: 3,
-      uid: 2,
-      user: "Prof. Reyes",
-      role: "Professor",
-      eq: 2,
-      qty: 1,
-      purpose: "Lecture",
-      req: "2026-11-12",
-      due: "2026-11-17",
-      st: "Approved",
-      ret: "",
-      cond: "",
-    },
-    {
-      id: 4,
-      uid: 0,
-      user: "M. Calolo",
-      role: "Student",
-      eq: 1,
-      qty: 1,
-      purpose: "Project",
-      req: "2026-11-14",
-      due: "2026-12-01",
-      st: "Borrowed",
-      ret: "",
-      cond: "",
-    },
-    {
-      id: 5,
-      uid: 0,
-      user: "A. Samson",
-      role: "Student",
-      eq: 2,
-      qty: 1,
-      purpose: "Presentation",
-      req: "2026-11-03",
-      due: "2026-11-10",
-      st: "Borrowed",
-      ret: "",
-      cond: "",
-    },
-  ],
-  is: [
-    {
-      id: 1,
-      uid: 1,
-      cat: "Software",
-      type: "Missing software",
-      item: "Desktop PC-05",
-      room: "CEIT Lab 3",
-      sw: "VS Code",
-      by: "E. Benito",
-      date: "2026-11-08",
-      st: "In progress",
-      desc: "VS Code not installed.",
-    },
-    {
-      id: 2,
-      uid: 0,
-      cat: "Hardware",
-      type: "Broken screen",
-      item: "PC-12",
-      room: "CEIT Lab 1",
-      sw: "",
-      by: "E. Layosa",
-      date: "2026-11-09",
-      st: "Reported",
-      desc: "Cracked display.",
-    },
-  ],
+  token: "",
+  eq: [],
+  rq: [],
+  is: [],
 };
 var TYPES = {
   Hardware: [
@@ -177,6 +71,8 @@ var TYPES = {
     "Other",
   ],
 };
+var EQ_CATS = ["Electronics", "Computer", "AV", "Networking", "Tools", "Other"];
+var ISSUE_ST = ["Reported", "In progress", "Resolved", "Unrepairable"];
 var ROOMS = ["CEIT Lab 1", "CEIT Lab 2", "CEIT Lab 3"],
   COND = ["Good", "Damaged", "Under repair"];
 var MENU = {
@@ -204,6 +100,7 @@ var BD = {
   Borrowed: "inf",
   Returned: "gr",
   Rejected: "er",
+  Cancelled: "gr",
   Overdue: "er",
   Reported: "pe",
   "In progress": "inf",
@@ -250,11 +147,11 @@ function inRange(d) {
   var x = new Date(d + "T00:00:00");
   return x >= from && x <= t;
 }
-function eqn(id) {
+function eqn(id, name) {
   var e = S.eq.filter(function (x) {
     return x.id == id;
   })[0];
-  return e ? e.name : "(deleted)";
+  return e ? e.name : name || "(deleted)";
 }
 function eqo(id) {
   return S.eq.filter(function (x) {
@@ -275,6 +172,21 @@ function opts(a, sel, blank) {
       })
       .join("")
   );
+}
+// Preset categories, plus any category already used by saved equipment.
+function eqCats(current) {
+  var all = EQ_CATS.slice();
+  S.eq.map(function (e) {
+    return e.cat;
+  })
+    .concat(current ? [current] : [])
+    .forEach(function (c) {
+      if (c && all.indexOf(c) < 0) all.push(c);
+    });
+  return all;
+}
+function courseSec(r) {
+  return [r.course, r.section].filter(Boolean).join(" · ") || "—";
 }
 function eqopts(sel) {
   return S.eq
@@ -340,38 +252,154 @@ function dflow(a) {
   return '<div class="flow">' + h + "</div>";
 }
 
+/* ---------- session (survives a page reload, cleared when the tab closes) ---------- */
+function keep(k, v) {
+  try {
+    if (v) sessionStorage.setItem(k, v);
+    else sessionStorage.removeItem(k);
+  } catch (e) {}
+}
+function kept(k) {
+  try {
+    return sessionStorage.getItem(k) || "";
+  } catch (e) {
+    return "";
+  }
+}
+
+/* ---------- api ---------- */
+async function api(path, opts) {
+  opts = opts || {};
+  var res = await fetch("/api" + path, {
+    method: opts.method || "GET",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + S.token,
+    },
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+  var data = await res.json().catch(function () {
+    return {};
+  });
+  if (res.status === 401) {
+    var authErr = new Error("Your session expired. Please sign in again.");
+    authErr.auth = true;
+    if (S.user) logout();
+    throw authErr;
+  }
+  if (!res.ok) throw new Error(data.message || "Something went wrong.");
+  return data;
+}
+async function loadData() {
+  var r = await Promise.all([
+    api("/equipment"),
+    api("/requests"),
+    api("/issues"),
+  ]);
+  S.eq = r[0];
+  S.rq = r[1];
+  S.is = r[2];
+}
+function fail(e, inline) {
+  if (inline) {
+    S.msg = '<div class="msg er">' + esc(e.message) + "</div>";
+    render();
+  } else alert(e.message);
+}
+// Runs a server action, refreshes the data, then redraws the screen.
+async function run(fn, inline) {
+  try {
+    await fn();
+    await loadData();
+    S.msg = "";
+  } catch (e) {
+    return fail(e, inline);
+  }
+  render();
+}
+
 /* ---------- login / logout ---------- */
 async function login() {
   var e = $("#em").value.trim().toLowerCase(),
-    p = $("#pw").value;
-  var u = null;
+    p = $("#pw").value,
+    err = $("#lerr");
+  var u;
   try {
     var res = await fetch("/api/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email: e, password: p }),
     });
-    if (res.ok) u = (await res.json()).user;
-  } catch (err) {}
-  if (!u) {
-    $("#lerr").hidden = false;
+    var data = await res.json().catch(function () {
+      return {};
+    });
+    if (res.status === 401 || res.status === 400) {
+      err.textContent = "Invalid email or password.";
+      err.hidden = false;
+      return;
+    }
+    if (!res.ok) throw new Error("Server error. Please try again.");
+    u = data.user;
+    u.id = u.id || u._id;
+    u.name = u.name || u.email;
+    S.token = data.token;
+    S.user = u;
+    keep("lt_token", S.token);
+    await loadData();
+  } catch (x) {
+    S.token = "";
+    S.user = null;
+    keep("lt_token", "");
+    err.textContent =
+      x instanceof TypeError ? "Cannot reach the server. Is it running?" : x.message;
+    err.hidden = false;
     return;
   }
-  $("#lerr").hidden = true;
-  u.id = u.id || u._id;
-  u.name = u.name || u.username || u.email;
-  u.short = u.short || u.username || u.name;
-  S.user = u;
+  err.hidden = true;
   S.view = isAdmin(u) ? "dashboard" : "equipment";
+  keep("lt_view", S.view);
   S.msg = "";
   S.menu = false;
   $("#login").hidden = true;
   $("#app").hidden = false;
   render();
 }
+async function restore() {
+  var t = kept("lt_token");
+  if (!t) return;
+  S.token = t;
+  $("#login").hidden = true; // avoid flashing the login page
+  try {
+    var me = await api("/me");
+    me.name = me.name || me.email;
+    S.user = me;
+    await loadData();
+  } catch (e) {
+    S.user = null;
+    S.token = "";
+    if (e.auth) keep("lt_token", ""); // expired: forget it; server down: keep it for the next reload
+    $("#login").hidden = false;
+    return;
+  }
+  var adm = isAdmin(S.user),
+    v = kept("lt_view");
+  var ok = MENU[adm ? "admin" : "user"].some(function (x) {
+    return x[0] === v;
+  });
+  S.view = ok ? v : adm ? "dashboard" : "equipment";
+  $("#app").hidden = false;
+  render();
+}
 function logout() {
   S.menu = false;
   S.user = null;
+  S.token = "";
+  keep("lt_token", "");
+  keep("lt_view", "");
+  S.eq = [];
+  S.rq = [];
+  S.is = [];
+  $("#modal").hidden = true;
   $("#app").hidden = true;
   $("#login").hidden = false;
   $("#pw").value = "";
@@ -379,6 +407,7 @@ function logout() {
 
 /* ---------- shell ---------- */
 function render() {
+  if (!S.user) return;
   var u = S.user,
     adm = isAdmin(u),
     m = MENU[adm ? "admin" : "user"];
@@ -434,10 +463,14 @@ function render() {
     V[S.view]() +
     "</div></main>";
 }
-function go(v) {
+async function go(v) {
   S.view = v;
+  keep("lt_view", v);
   S.msg = "";
   S.menu = false;
+  try {
+    await loadData(); // pick up changes made by other users
+  } catch (e) {}
   render();
   window.scrollTo(0, 0);
 }
@@ -465,9 +498,11 @@ var V = {
       (S.msg || "") +
       '<label>Equipment</label><select id="bq">' +
       eqopts(S.sel) +
-      '</select><label>Quantity</label><input id="bn" type="number" min="1" value="1"><label>Purpose</label><textarea id="bp" rows="3" placeholder="Class activity…"></textarea><label>Due date</label><input id="bd" type="date" min="' +
+      '</select><label>Quantity</label><input id="bn" type="number" min="1" value="1"><label>Purpose</label><textarea id="bp" rows="3" placeholder="Class activity…"></textarea><div class="grid g2"><div><label>When do you need it?</label><input id="bnd" type="date" min="' +
       TODAY +
-      '">' +
+      '"></div><div><label>When will you return it?</label><input id="bd" type="date" min="' +
+      TODAY +
+      '"></div></div>' +
       '<button class="btn" data-act="submitReq">Submit Request</button> <button class="btn o" data-act="nav" data-v="equipment">Cancel</button></div><div class="card"><h4>Selected Item</h4><div id="sel">' +
       selInfo() +
       "</div></div></div>"
@@ -492,13 +527,9 @@ var V = {
       opts(TYPES[c]) +
       "</select><label>" +
       (sw ? "Affected computer" : "Affected equipment / computer") +
-      '</label><select id="ri">' +
-      S.eq
-        .map(function (e) {
-          return "<option>" + esc(e.name) + "</option>";
-        })
-        .join("") +
-      '</select><label>Laboratory room</label><select id="rr">' +
+      '</label><input id="ri" placeholder="' +
+      (sw ? "e.g. PC-05" : "e.g. PC-12, Projector") +
+      '"><label>Laboratory room</label><select id="rr">' +
       opts(ROOMS) +
       "</select>" +
       (sw
@@ -515,17 +546,33 @@ var V = {
         return r.uid === id;
       })
       .map(function (r) {
+        var note = "—";
+        if (r.st === "Pending")
+          note =
+            '<button class="btn r" data-act="cancelReq" data-id="' +
+            r.id +
+            '">Cancel request</button>';
+        else if (r.st === "Rejected" || r.st === "Cancelled" || r.st === "Returned")
+          note =
+            (r.st === "Rejected" && r.reason ? "Reason: " + esc(r.reason) + " " : "") +
+            '<button class="btn r" data-act="delReq" data-id="' +
+            r.id +
+            '">Delete</button>';
         return (
           "<tr><td>" +
-          esc(eqn(r.eq)) +
+          esc(eqn(r.eq, r.eqName)) +
           "</td><td>" +
           r.qty +
           "</td><td>" +
           fd(r.req) +
           "</td><td>" +
+          fd(r.need) +
+          "</td><td>" +
           fd(r.due) +
           "</td><td>" +
           bd(stat(r)) +
+          "</td><td>" +
+          note +
           "</td></tr>"
         );
       })
@@ -548,15 +595,19 @@ var V = {
           fd(r.date) +
           "</td><td>" +
           bd(r.st) +
+          "</td><td>" +
+          (r.st !== "In progress"
+            ? '<button class="btn r" data-act="delIss" data-id="' + r.id + '">Delete</button>'
+            : "—") +
           "</td></tr>"
         );
       })
       .join("");
     return (
       '<div class="card"><h4>My Borrow Requests</h4>' +
-      tbl(["Equipment", "Qty", "Requested", "Due", "Status"], a) +
+      tbl(["Equipment", "Qty", "Requested", "Needed", "Return by", "Status", "Action"], a) +
       '</div><div class="card"><h4>My Issue Reports</h4>' +
-      tbl(["Category", "Issue type", "Item / Room", "Date", "Status"], b) +
+      tbl(["Category", "Issue type", "Item / Room", "Date", "Status", "Action"], b) +
       "</div>"
     );
   },
@@ -570,9 +621,6 @@ var V = {
     var pe = S.rq.filter(function (r) {
         return r.st === "Pending";
       }).length,
-      od = S.rq.filter(function (r) {
-        return stat(r) === "Overdue";
-      }).length,
       oi = S.is.filter(function (i) {
         return i.st === "Reported" || i.st === "In progress";
       }).length;
@@ -584,8 +632,8 @@ var V = {
       '</b><span>Available</span></div><div class="stat y"><b>' +
       pe +
       '</b><span>Pending requests</span></div><div class="stat r"><b>' +
-      (od + oi) +
-      "</b><span>Overdue / open issues</span></div></div>" +
+      oi +
+      "</b><span>Open issues</span></div></div>" +
       '<div class="grid g2" style="margin-top:12px"><div class="card"><h4>Recent Borrowing Activity</h4>' +
       tbl(
         ["User", "Item", "Status"],
@@ -597,7 +645,7 @@ var V = {
               "<tr><td>" +
               esc(r.user) +
               "</td><td>" +
-              esc(eqn(r.eq)) +
+              esc(eqn(r.eq, r.eqName)) +
               "</td><td>" +
               bd(stat(r)) +
               "</td></tr>"
@@ -645,58 +693,46 @@ var V = {
       tbl(
         [
           "Requested by",
+          "Course / Section",
           "Role",
           "Equipment",
           "Qty",
-          "Purpose",
-          "Due",
+          "Needed",
+          "Return by",
           "Status",
-          "Action",
         ],
         S.rq
           .map(function (r) {
-            var a = "";
-            if (r.st === "Pending")
-              a =
-                '<button class="btn" data-act="approve" data-id="' +
-                r.id +
-                '">Approve</button> <button class="btn r" data-act="reject" data-id="' +
-                r.id +
-                '">Reject</button>';
-            else if (r.st === "Approved")
-              a =
-                '<button class="btn y" data-act="borrowed" data-id="' +
-                r.id +
-                '">Mark Borrowed</button>';
             return (
-              "<tr><td>" +
+              '<tr class="clk" title="Click to view details" data-act="reqView" data-id="' +
+              r.id +
+              '"><td>' +
               esc(r.user) +
               "</td><td>" +
-              r.role +
+              esc(courseSec(r)) +
               "</td><td>" +
-              esc(eqn(r.eq)) +
+              esc(r.role) +
+              "</td><td>" +
+              esc(eqn(r.eq, r.eqName)) +
               "</td><td>" +
               r.qty +
               "</td><td>" +
-              esc(r.purpose) +
+              fs(r.need) +
               "</td><td>" +
               fs(r.due) +
               "</td><td>" +
               bd(stat(r)) +
-              "</td><td>" +
-              a +
               "</td></tr>"
             );
           })
           .join("")
       ) +
-      (S.msg || "") +
-      dflow(["Pending", "Approved", "Borrowed", "Returned", "|Rejected"])
+      (S.msg || "")
     );
   },
   returns: function () {
     return tbl(
-      ["Borrower", "Equipment", "Qty", "Due date", "Status", ""],
+      ["Borrower", "Equipment", "Qty", "Return by", "Status", ""],
       S.rq
         .filter(function (r) {
           return r.st === "Borrowed";
@@ -706,7 +742,7 @@ var V = {
             "<tr><td>" +
             esc(r.user) +
             "</td><td>" +
-            esc(eqn(r.eq)) +
+            esc(eqn(r.eq, r.eqName)) +
             "</td><td>" +
             r.qty +
             "</td><td>" +
@@ -724,11 +760,7 @@ var V = {
   issues: function () {
     return (
       '<div class="row fl"><select id="sf">' +
-      opts(
-        ["Reported", "In progress", "Resolved", "Unrepairable"],
-        S.iss.st,
-        "All statuses"
-      ) +
+      opts(ISSUE_ST, S.iss.st, "All statuses") +
       '</select><select id="cf">' +
       opts(["Hardware", "Software"], S.iss.cat, "All categories") +
       "</select></div>" +
@@ -742,7 +774,6 @@ var V = {
           "Reported by",
           "Date",
           "Status",
-          "Update",
         ],
         S.is
           .filter(function (i) {
@@ -753,7 +784,9 @@ var V = {
           })
           .map(function (i) {
             return (
-              "<tr><td>" +
+              '<tr class="clk" title="Click to view details" data-act="issView" data-id="' +
+              i.id +
+              '"><td>' +
               bd(i.cat) +
               "</td><td>" +
               esc(i.type) +
@@ -769,20 +802,11 @@ var V = {
               fs(i.date) +
               "</td><td>" +
               bd(i.st) +
-              '</td><td><select data-chg="issst" data-id="' +
-              i.id +
-              '" style="margin:0">' +
-              opts(
-                ["Reported", "In progress", "Resolved", "Unrepairable"],
-                "",
-                "Set status"
-              ) +
-              "</select></td></tr>"
+              "</td></tr>"
             );
           })
           .join("")
-      ) +
-      dflow(["Reported", "In progress", "Resolved", "|Unrepairable"])
+      )
     );
   },
   history: function () {
@@ -917,16 +941,18 @@ function histTable() {
         "Equipment",
         "Qty",
         "Requested",
-        "Due",
+        "Needed",
+        "Return by",
         "Returned",
         "Condition",
         "Status",
+        "Action",
       ],
       S.rq
         .filter(function (r) {
           return (
             inRange(r.req) &&
-            (!q || (r.user + eqn(r.eq)).toLowerCase().indexOf(q) > -1)
+            (!q || (r.user + eqn(r.eq, r.eqName)).toLowerCase().indexOf(q) > -1)
           );
         })
         .map(function (r) {
@@ -934,11 +960,13 @@ function histTable() {
             "<tr><td>" +
             esc(r.user) +
             "</td><td>" +
-            esc(eqn(r.eq)) +
+            esc(eqn(r.eq, r.eqName)) +
             "</td><td>" +
             r.qty +
             "</td><td>" +
             fs(r.req) +
+            "</td><td>" +
+            fs(r.need) +
             "</td><td>" +
             fs(r.due) +
             "</td><td>" +
@@ -947,13 +975,17 @@ function histTable() {
             esc(r.cond || "—") +
             "</td><td>" +
             bd(stat(r)) +
+            "</td><td>" +
+            (r.st === "Returned" || r.st === "Rejected" || r.st === "Cancelled"
+              ? '<button class="btn r" data-act="delReq" data-id="' + r.id + '">Delete</button>'
+              : "—") +
             "</td></tr>"
           );
         })
         .join("")
     );
   return tbl(
-    ["User", "Category", "Type", "Item", "Room", "Date", "Status"],
+    ["User", "Category", "Type", "Item", "Room", "Date", "Status", "Action"],
     S.is
       .filter(function (r) {
         return (
@@ -977,6 +1009,10 @@ function histTable() {
           fs(r.date) +
           "</td><td>" +
           bd(r.st) +
+          "</td><td>" +
+          (r.st === "Resolved" || r.st === "Unrepairable"
+            ? '<button class="btn r" data-act="delIss" data-id="' + r.id + '">Delete</button>'
+            : "—") +
           "</td></tr>"
         );
       })
@@ -996,7 +1032,8 @@ function closeM() {
   $("#modal").hidden = true;
 }
 function eqForm(id) {
-  var e = eqo(id) || {
+  var old = eqo(id);
+  var e = old || {
     name: "",
     cat: "",
     serial: "",
@@ -1007,7 +1044,7 @@ function eqForm(id) {
   };
   modal(
     "<h4>" +
-      (id ? "Edit" : "Add") +
+      (old ? "Edit" : "Add") +
       ' Equipment</h4><div id="merr" class="msg er" hidden></div>' +
       '<div class="grid g3"><div><label>Name</label><input id="mn" value="' +
       esc(e.name) +
@@ -1015,16 +1052,16 @@ function eqForm(id) {
       esc(e.serial) +
       '"></div><div><label>Total quantity</label><input id="mt" type="number" min="1" value="' +
       e.total +
-      '"></div><div><label>Category</label><input id="mc" value="' +
-      esc(e.cat) +
-      '"></div><div><label>Lab room</label><select id="mr">' +
+      '"></div><div><label>Category</label><select id="mc">' +
+      opts(eqCats(e.cat), e.cat, e.cat ? "" : "Select category") +
+      '</select></div><div><label>Lab room</label><select id="mr">' +
       opts(ROOMS, e.room) +
       '</select></div><div><label>Condition</label><select id="mo">' +
       opts(COND, e.cond) +
       '</select></div></div><label>Description</label><input id="md" value="' +
       esc(e.desc) +
       '"><button class="btn" data-act="saveEq" data-id="' +
-      id +
+      (old ? old.id : "") +
       '">Save</button> <button class="btn o" data-act="closeM">Cancel</button>',
     "wide"
   );
@@ -1037,16 +1074,16 @@ function retForm(id) {
     '<h4>Record Return</h4><p style="margin:0 0 10px">' +
       esc(r.user) +
       " · " +
-      esc(eqn(r.eq)) +
+      esc(eqn(r.eq, r.eqName)) +
       " × " +
       r.qty +
-      " · due " +
+      " · return by " +
       fd(r.due) +
       '</p><label>Return condition</label><select id="rc">' +
       opts(["Good", "Damaged"]) +
       '</select><label>Date returned</label><input id="rd2" type="date" value="' +
       TODAY +
-      '"><div id="late" class="msg er" hidden>Returned after due date → overdue recorded</div><button class="btn" data-act="confirmRet" data-id="' +
+      '"><div id="late" class="msg er" hidden>Returned after the return date → overdue recorded</div><button class="btn" data-act="confirmRet" data-id="' +
       id +
       '">Confirm Return</button> <button class="btn o" data-act="closeM">Cancel</button>'
   );
@@ -1056,6 +1093,119 @@ function retForm(id) {
     };
   d.oninput = f;
   f();
+}
+
+function info(label, val) {
+  return '<div><span class="k">' + label + "</span><b>" + val + "</b></div>";
+}
+function dtWin(title, sub, badge, body, foot) {
+  modal(
+    '<div class="dt-head"><div class="dt-title"><h4>' +
+      title +
+      "</h4><small>" +
+      sub +
+      "</small></div>" +
+      badge +
+      '<button type="button" class="dt-x" data-act="closeM" aria-label="Close">✕</button></div>' +
+      '<div class="dt-body"><div id="merr" class="msg er" hidden></div>' +
+      body +
+      '</div><div class="dt-foot">' +
+      foot +
+      "</div>",
+    "wide dt"
+  );
+}
+function reqForm(id) {
+  var r = S.rq.filter(function (x) {
+    return x.id == id;
+  })[0];
+  if (!r) return;
+  var foot = '<button class="btn o" data-act="closeM">Close</button>';
+  if (r.st === "Pending")
+    foot +=
+      '<button class="btn r" data-act="rejForm" data-id="' +
+      r.id +
+      '">Reject</button><button class="btn" data-act="reqDo" data-op="approve" data-id="' +
+      r.id +
+      '">Approve</button>';
+  else if (r.st === "Approved")
+    foot +=
+      '<button class="btn y" data-act="reqDo" data-op="borrow" data-id="' +
+      r.id +
+      '">Mark Borrowed</button>';
+  dtWin(
+    "Borrow Request",
+    esc(eqn(r.eq, r.eqName)) + " × " + r.qty,
+    bd(stat(r)),
+    '<div class="dt-info">' +
+      info("Requested by", esc(r.user)) +
+      info("Role", esc(r.role)) +
+      (r.role === "Student"
+        ? info("Course", esc(r.course || "—")) + info("Section", esc(r.section || "—"))
+        : "") +
+      info("Equipment", esc(eqn(r.eq, r.eqName))) +
+      info("Quantity", r.qty) +
+      info("Date requested", fd(r.req)) +
+      info("Date needed", fd(r.need)) +
+      info("Return date", fd(r.due)) +
+      (r.st === "Returned"
+        ? info("Date returned", fd(r.ret)) +
+          info("Return condition", esc(r.cond || "—"))
+        : "") +
+      '</div><span class="dt-lab">Purpose</span><div class="dt-box">' +
+      esc(r.purpose) +
+      "</div>" +
+      (r.st === "Rejected" && r.reason
+        ? '<span class="dt-lab">Reason for rejection</span><div class="dt-box">' +
+          esc(r.reason) +
+          "</div>"
+        : ""),
+    foot
+  );
+}
+function rejForm(id) {
+  var r = S.rq.filter(function (x) {
+    return x.id == id;
+  })[0];
+  if (!r) return;
+  dtWin(
+    "Reject Request",
+    esc(r.user) + " · " + esc(eqn(r.eq, r.eqName)) + " × " + r.qty,
+    bd(stat(r)),
+    '<span class="dt-lab">Reason for rejecting</span><textarea id="rj" rows="4" placeholder="Tell the requester why this was rejected…"></textarea>',
+    '<button class="btn o" data-act="reqView" data-id="' +
+      r.id +
+      '">Back</button><button class="btn r" data-act="confirmReject" data-id="' +
+      r.id +
+      '">Confirm Reject</button>'
+  );
+}
+function issForm(id) {
+  var i = S.is.filter(function (x) {
+    return x.id == id;
+  })[0];
+  if (!i) return;
+  dtWin(
+    "Reported Issue",
+    esc(i.item) + " · " + esc(i.room),
+    bd(i.st),
+    '<div class="dt-info">' +
+      info("Category", bd(i.cat)) +
+      info("Issue type", esc(i.type)) +
+      info("Item / computer", esc(i.item)) +
+      info("Laboratory room", esc(i.room)) +
+      (i.sw ? info("Software", esc(i.sw)) : "") +
+      info("Reported by", esc(i.by)) +
+      info("Date reported", fd(i.date)) +
+      '</div><span class="dt-lab">Description</span><div class="dt-box">' +
+      esc(i.desc) +
+      '</div><span class="dt-lab">Change status</span><select id="ist">' +
+      opts(ISSUE_ST, i.st) +
+      "</select>",
+    '<button class="btn o" data-act="closeM">Cancel</button><button class="btn" data-act="saveIssSt" data-id="' +
+      i.id +
+      '">Save</button>'
+  );
 }
 
 /* ---------- actions ---------- */
@@ -1084,46 +1234,54 @@ var A = {
     render();
   },
   borrowEq: function (d) {
-    S.sel = +d.id;
+    S.sel = d.id;
     go("borrow");
   },
-  submitReq: function () {
+  submitReq: async function () {
     var e = eqo($("#bq").value),
       n = +$("#bn").value,
       p = $("#bp").value.trim(),
+      nd = $("#bnd").value,
       d = $("#bd").value,
       err = "";
-    if (!p) err = "Please enter a purpose.";
-    else if (!d) err = "Please choose a due date.";
+    if (!e) err = "There is no equipment to borrow.";
+    else if (!p) err = "Please enter a purpose.";
+    else if (!nd) err = "Please choose when you need it.";
+    else if (!d) err = "Please choose when you will return it.";
+    else if (d < nd) err = "The return date cannot be before the date needed.";
     else if (!(n >= 1)) err = "Quantity must be at least 1.";
     else if (n > e.avail) err = "Only " + e.avail + " available.";
     if (err) {
-      S.msg = '<div class="msg er">' + err + "</div>";
-      S.sel = e.id;
+      S.msg = '<div class="msg er">' + esc(err) + "</div>";
+      if (e) S.sel = e.id;
       render();
       return;
     }
-    S.rq.push({
-      id: ++S.nid,
-      uid: S.user.id,
-      user: S.user.short,
-      role: S.user.role,
-      eq: e.id,
-      qty: n,
-      purpose: p,
-      req: TODAY,
-      due: d,
-      st: "Pending",
-      ret: "",
-      cond: "",
-    });
-    S.msg = '<div class="msg ok">✔ Request submitted. Status: Pending.</div>';
+    try {
+      await api("/requests", {
+        method: "POST",
+        body: { eq: e.id, qty: n, purpose: p, need: nd, due: d },
+      });
+      await loadData();
+      S.msg = '<div class="msg ok">✔ Request submitted. Status: Pending.</div>';
+    } catch (x) {
+      S.msg = '<div class="msg er">' + esc(x.message) + "</div>";
+    }
     S.sel = e.id;
     render();
   },
-  submitIss: function () {
+  submitIss: async function () {
     var d = $("#rd").value.trim(),
+      item = $("#ri").value.trim(),
       sw = S.cat === "Software" ? $("#rs").value.trim() : "";
+    if (!item) {
+      S.msg =
+        '<div class="msg er">Please enter the ' +
+        (S.cat === "Software" ? "affected computer" : "affected equipment / computer") +
+        ".</div>";
+      render();
+      return;
+    }
     if (!d || (S.cat === "Software" && !sw)) {
       S.msg =
         '<div class="msg er">Please fill in ' +
@@ -1132,114 +1290,165 @@ var A = {
       render();
       return;
     }
-    S.is.push({
-      id: ++S.nid,
-      uid: S.user.id,
-      cat: S.cat,
-      type: $("#rt").value,
-      item: $("#ri").value,
-      room: $("#rr").value,
-      sw: sw,
-      by: S.user.short,
-      date: TODAY,
-      st: "Reported",
-      desc: d,
-    });
-    S.msg = '<div class="msg ok">✔ Report submitted. Status: Reported.</div>';
+    try {
+      await api("/issues", {
+        method: "POST",
+        body: {
+          cat: S.cat,
+          type: $("#rt").value,
+          item: item,
+          room: $("#rr").value,
+          sw: sw,
+          desc: d,
+        },
+      });
+      await loadData();
+      S.msg = '<div class="msg ok">✔ Report submitted. Status: Reported.</div>';
+    } catch (x) {
+      S.msg = '<div class="msg er">' + esc(x.message) + "</div>";
+    }
     render();
   },
   eqForm: function (d) {
-    eqForm(+d.id);
+    eqForm(d.id);
   },
-  saveEq: function (d) {
-    var n = $("#mn").value.trim(),
-      c = $("#mc").value.trim(),
-      s = $("#ms").value.trim(),
-      t = +$("#mt").value;
-    if (!n || !c || !s || !(t >= 1)) {
-      $("#merr").textContent =
+  saveEq: async function (d) {
+    var body = {
+      name: $("#mn").value.trim(),
+      cat: $("#mc").value.trim(),
+      serial: $("#ms").value.trim(),
+      total: +$("#mt").value,
+      room: $("#mr").value,
+      cond: $("#mo").value,
+      desc: $("#md").value.trim(),
+    };
+    var err = $("#merr");
+    if (!body.name || !body.cat || !body.serial || !(body.total >= 1)) {
+      err.textContent =
         "Name, category, serial number and a quantity of 1 or more are required.";
-      $("#merr").hidden = false;
+      err.hidden = false;
       return;
     }
-    var e = eqo(d.id);
-    if (e) {
-      e.avail = Math.max(0, Math.min(t, e.avail + (t - e.total)));
-      e.name = n;
-      e.cat = c;
-      e.serial = s;
-      e.total = t;
-    } else {
-      e = { id: ++S.nid, name: n, cat: c, serial: s, total: t, avail: t };
-      S.eq.push(e);
+    try {
+      await api("/equipment" + (d.id ? "/" + d.id : ""), {
+        method: d.id ? "PUT" : "POST",
+        body: body,
+      });
+      await loadData();
+    } catch (x) {
+      err.textContent = x.message;
+      err.hidden = false;
+      return;
     }
-    e.room = $("#mr").value;
-    e.cond = $("#mo").value;
-    e.desc = $("#md").value.trim();
     closeM();
     render();
   },
   delEq: function (d) {
     var e = eqo(d.id);
-    if (confirm("Delete " + e.name + "?")) {
-      S.eq = S.eq.filter(function (x) {
-        return x.id !== e.id;
+    if (!e || !confirm("Delete " + e.name + "?")) return;
+    run(function () {
+      return api("/equipment/" + e.id, { method: "DELETE" });
+    });
+  },
+  reqView: function (d) {
+    reqForm(d.id);
+  },
+  reqDo: async function (d) {
+    try {
+      await api("/requests/" + d.id + "/" + d.op, { method: "POST" });
+      await loadData();
+    } catch (x) {
+      var m = $("#merr");
+      m.textContent = x.message;
+      m.hidden = false;
+      return;
+    }
+    closeM();
+    S.msg = "";
+    render();
+  },
+  rejForm: function (d) {
+    rejForm(d.id);
+  },
+  confirmReject: async function (d) {
+    var why = $("#rj").value.trim(),
+      m = $("#merr");
+    if (!why) {
+      m.textContent = "Please enter a reason for rejecting.";
+      m.hidden = false;
+      return;
+    }
+    try {
+      await api("/requests/" + d.id + "/reject", {
+        method: "POST",
+        body: { reason: why },
       });
-      render();
-    }
-  },
-  approve: function (d) {
-    var r = S.rq.filter(function (x) {
-        return x.id == d.id;
-      })[0],
-      e = eqo(r.eq);
-    if (!e || r.qty > e.avail) {
-      S.msg =
-        '<div class="msg er">Not enough quantity available to approve this request.</div>';
-      render();
+      await loadData();
+    } catch (x) {
+      m.textContent = x.message;
+      m.hidden = false;
       return;
     }
-    r.st = "Approved";
+    closeM();
     S.msg = "";
     render();
   },
-  reject: function (d) {
-    S.rq.filter(function (x) {
-      return x.id == d.id;
-    })[0].st = "Rejected";
-    render();
+  cancelReq: function (d) {
+    if (!confirm("Cancel this request?")) return;
+    run(function () {
+      return api("/requests/" + d.id + "/cancel", { method: "POST" });
+    });
   },
-  borrowed: function (d) {
-    var r = S.rq.filter(function (x) {
-        return x.id == d.id;
-      })[0],
-      e = eqo(r.eq);
-    if (!e || r.qty > e.avail) {
-      S.msg =
-        '<div class="msg er">Not enough stock to hand over right now.</div>';
-      render();
+  delReq: function (d) {
+    var msg = isAdmin(S.user)
+      ? "Delete this request permanently? This cannot be undone."
+      : "Remove this request from your records?";
+    if (!confirm(msg)) return;
+    run(function () {
+      return api("/requests/" + d.id, { method: "DELETE" });
+    });
+  },
+  delIss: function (d) {
+    var msg = isAdmin(S.user)
+      ? "Delete this issue report permanently? This cannot be undone."
+      : "Remove this issue report from your records?";
+    if (!confirm(msg)) return;
+    run(function () {
+      return api("/issues/" + d.id, { method: "DELETE" });
+    });
+  },
+  issView: function (d) {
+    issForm(d.id);
+  },
+  saveIssSt: async function (d) {
+    try {
+      await api("/issues/" + d.id, {
+        method: "PATCH",
+        body: { st: $("#ist").value },
+      });
+      await loadData();
+    } catch (x) {
+      var m = $("#merr");
+      m.textContent = x.message;
+      m.hidden = false;
       return;
     }
-    e.avail -= r.qty;
-    r.st = "Borrowed";
-    S.msg = "";
+    closeM();
     render();
   },
   retForm: function (d) {
-    retForm(+d.id);
+    retForm(d.id);
   },
-  confirmRet: function (d) {
-    var r = S.rq.filter(function (x) {
-        return x.id == d.id;
-      })[0],
-      e = eqo(r.eq),
-      c = $("#rc").value;
-    r.st = "Returned";
-    r.ret = $("#rd2").value || TODAY;
-    r.cond = c;
-    if (e) {
-      if (c === "Good") e.avail += r.qty;
-      else e.cond = "Damaged";
+  confirmRet: async function (d) {
+    try {
+      await api("/requests/" + d.id + "/return", {
+        method: "POST",
+        body: { cond: $("#rc").value, ret: $("#rd2").value || TODAY },
+      });
+      await loadData();
+    } catch (x) {
+      alert(x.message);
+      return;
     }
     closeM();
     render();
@@ -1248,14 +1457,6 @@ var A = {
 
 /* ---------- events ---------- */
 document.addEventListener("click", function (ev) {
-  var f = ev.target.closest("[data-fill]");
-  if (f) {
-    ev.preventDefault();
-    var p = f.dataset.fill.split("|");
-    $("#em").value = p[0];
-    $("#pw").value = p[1];
-    return;
-  }
   var el = ev.target.closest("[data-act]");
   if (el && A[el.dataset.act]) A[el.dataset.act](el.dataset);
 });
@@ -1287,8 +1488,10 @@ document.addEventListener("change", function (ev) {
   } else if (i === "id") {
     S.inv.cond = t.value;
     $("#invt").innerHTML = invTable();
+  } else if (i === "bnd") {
+    $("#bd").min = t.value || TODAY;
   } else if (i === "bq") {
-    S.sel = +t.value;
+    S.sel = t.value;
     $("#sel").innerHTML = selInfo();
   } else if (i === "sf") {
     S.iss.st = t.value;
@@ -1299,13 +1502,6 @@ document.addEventListener("change", function (ev) {
   } else if (i === "hr") {
     S.hr = t.value;
     $("#hist").innerHTML = histTable();
-  } else if (t.dataset.chg === "issst") {
-    if (t.value) {
-      S.is.filter(function (x) {
-        return x.id == t.dataset.id;
-      })[0].st = t.value;
-      render();
-    }
   }
 });
 $("#lgo").onclick = login;
@@ -1317,4 +1513,5 @@ $("#lgo").onclick = login;
 document.addEventListener("keydown", function (e) {
   if (e.key === "Escape") closeM();
 });
+restore();
 }

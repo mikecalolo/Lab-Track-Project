@@ -243,7 +243,15 @@ function TermsModal({ onClose }) {
 }
 
 function SignUp({ onSignIn, onDone }) {
-  const [f, setF] = useState({ role: "Student", username: "", email: "", pw: "", pw2: "" });
+  const [f, setF] = useState({
+    role: "Student",
+    name: "",
+    course: "",
+    section: "",
+    email: "",
+    pw: "",
+    pw2: "",
+  });
   const [agree, setAgree] = useState(false);
   const [showTerms, setShowTerms] = useState(false);
   const [err, setErr] = useState({});
@@ -252,11 +260,16 @@ function SignUp({ onSignIn, onDone }) {
 
   async function submit(e) {
     e.preventDefault();
-    const un = f.username.trim();
+    const nm = f.name.trim().replace(/\s+/g, " ");
+    const isStudent = f.role === "Student";
+    const cs = f.course.trim();
+    const sec = f.section.trim();
     const em = f.email.trim().toLowerCase();
     const n = {};
 
-    if (!un) n.username = "Please enter a username.";
+    if (!nm) n.name = "Please enter your full name.";
+    if (isStudent && !cs) n.course = "Please enter your course.";
+    if (isStudent && !sec) n.section = "Please enter your section.";
     if (!em) n.email = "Please enter your CvSU email.";
     else if (!/^[^\s@]+@cvsu\.edu\.ph$/.test(em))
       n.email = "Please use your CvSU email (@cvsu.edu.ph).";
@@ -271,7 +284,14 @@ function SignUp({ onSignIn, onDone }) {
       const res = await fetch("/api/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: un, email: em, password: f.pw, role: f.role }),
+        body: JSON.stringify({
+          name: nm,
+          email: em,
+          password: f.pw,
+          role: f.role,
+          course: isStudent ? cs : "",
+          section: isStudent ? sec : "",
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -294,18 +314,51 @@ function SignUp({ onSignIn, onDone }) {
         <AccountType value={f.role} onChange={(r) => setF({ ...f, role: r })} />
 
         <div className="su-lab">
-          <label htmlFor="su-user">Username</label>
-          {err.username && <small className="su-err">{err.username}</small>}
+          <label htmlFor="su-name">Full name</label>
+          {err.name && <small className="su-err">{err.name}</small>}
         </div>
         <input
-          id="su-user"
-          className={"su-in" + (err.username ? " bad" : "")}
+          id="su-name"
+          className={"su-in" + (err.name ? " bad" : "")}
           type="text"
-          placeholder="Enter your username"
-          value={f.username}
-          onChange={set("username")}
-          autoComplete="username"
+          placeholder="Enter your full name"
+          value={f.name}
+          onChange={set("name")}
+          autoComplete="name"
         />
+
+        {f.role === "Student" && (
+          <div style={{ display: "flex", gap: 12 }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div className="su-lab">
+                <label htmlFor="su-course">Course</label>
+                {err.course && <small className="su-err">{err.course}</small>}
+              </div>
+              <input
+                id="su-course"
+                className={"su-in" + (err.course ? " bad" : "")}
+                type="text"
+                placeholder="e.g. BSIT"
+                value={f.course}
+                onChange={set("course")}
+              />
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div className="su-lab">
+                <label htmlFor="su-section">Section</label>
+                {err.section && <small className="su-err">{err.section}</small>}
+              </div>
+              <input
+                id="su-section"
+                className={"su-in" + (err.section ? " bad" : "")}
+                type="text"
+                placeholder="e.g. 3-1"
+                value={f.section}
+                onChange={set("section")}
+              />
+            </div>
+          </div>
+        )}
 
         <div className="su-lab">
           <label htmlFor="su-email">Email</label>
@@ -423,7 +476,7 @@ export default function App() {
           <div className="su-form">
             <h3 className="su-title">Sign in</h3>
             <div className="su-sub">Welcome Back!</div>
-            <p className="su-desc">Log in to your LabTrack account to manage equipment borrowing and stay updated on laboratory activities.</p>
+            <p className="su-desc">Log in to your account to manage equipment borrowing requests, access laboratory equipment, and report laboratory issues.</p>
 
             <div className="su-lab">
               <label htmlFor="em">Email</label>
@@ -432,7 +485,7 @@ export default function App() {
               id="em"
               className="su-in"
               type="email"
-              placeholder="name@cvsu.edu.ph"
+              placeholder="email@cvsu.edu.ph"
               autoComplete="username"
             />
 
