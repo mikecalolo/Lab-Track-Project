@@ -65,8 +65,12 @@ app.post("/api/login", async (req, res) => {
 
 app.use("/api", apiRouter);
 
+// Unknown API route -> JSON 404
+app.use("/api", (_req, res) => res.status(404).json({ message: "Not found." }));
+
 app.use((err, req, res, next) => {
   if (err.name === "CastError") return res.status(404).json({ message: "Not found." });
+  if (err.name === "ValidationError") return res.status(400).json({ message: "Invalid input." });
   if (err.status && err.status < 500) return res.status(err.status).json({ message: "Bad request." });
   console.error(err);
   res.status(500).json({ message: "Server error." });

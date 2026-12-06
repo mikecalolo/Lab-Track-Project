@@ -890,3 +890,81 @@ label {
 .tm-foot .btn.y {
   padding: 9px 28px;
 }
+/* ===== Added for the React Router version ===== */
+
+/* These rules used to be injected by script.js at runtime. */
+.clk { cursor: pointer; }
+.clk:hover td { background: #eef6f0; }
+.dt-info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 20px;
+  background: var(--bg);
+  border: 1px solid var(--gl);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+.dt-info .k {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--m);
+  margin-bottom: 3px;
+}
+.dt-info b { font-size: 14px; font-weight: 600; color: var(--t); word-break: break-word; }
+.dt-lab {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--m);
+  margin-bottom: 6px;
+}
+.dt-box {
+  border: 1px solid var(--b);
+  border-left: 4px solid var(--y);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: #fffdf5;
+  margin-bottom: 16px;
+}
+.dt-foot {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  margin-top: 8px;
+  border-top: 1px solid var(--b);
+}
+.dt-foot .btn { padding: 9px 20px; font-size: 13px; }
+@media (max-width: 520px) { .dt-info { grid-template-columns: 1fr; } }
+@media (min-width: 761px) {
+  .side { position: sticky; top: 0; height: 100vh; align-self: flex-start; overflow-y: auto; }
+}
+
+/* Links styled like the old buttons */
+a.btn, .side a.i { text-decoration: none; }
+.side a.i { display: block; }
+td a:not(.btn) { color: var(--g); font-weight: 600; }
+
+/* Loading / error / not-found states */
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 24px 4px;
+  color: var(--m);
+}
+.state h3, .state h4 { margin: 0; color: var(--gd); }
+.state p { margin: 0; }
+.notfound { align-items: center; text-align: center; min-height: 100vh; justify-content: center; }

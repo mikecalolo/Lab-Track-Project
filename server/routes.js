@@ -51,6 +51,12 @@ router.get("/equipment", async (_req, res) => {
   res.json(await Equipment.find().sort({ createdAt: 1 }));
 });
 
+router.get("/equipment/:id", async (req, res) => {
+  const e = await Equipment.findById(req.params.id);
+  if (!e) return missing(res, "Equipment not found.");
+  res.json(e);
+});
+
 router.post("/equipment", requireAdmin, async (req, res) => {
   const { d, error } = readEquipment(req.body);
   if (error) return bad(res, error);
@@ -78,6 +84,13 @@ router.delete("/equipment/:id", requireAdmin, async (req, res) => {
 router.get("/requests", async (req, res) => {
   const filter = isAdminUser(req.user) ? {} : { uid: req.user._id, hidden: { $ne: true } };
   res.json(await BorrowRequest.find(filter).sort({ createdAt: 1 }));
+});
+
+router.get("/requests/:id", async (req, res) => {
+  const r = await BorrowRequest.findById(req.params.id);
+  const mine = r && String(r.uid) === String(req.user._id) && !r.hidden;
+  if (!r || !(isAdminUser(req.user) || mine)) return missing(res, "Request not found.");
+  res.json(r);
 });
 
 router.post("/requests", async (req, res) => {
@@ -190,6 +203,13 @@ router.post("/requests/:id/return", requireAdmin, async (req, res) => {
 router.get("/issues", async (req, res) => {
   const filter = isAdminUser(req.user) ? {} : { uid: req.user._id, hidden: { $ne: true } };
   res.json(await Issue.find(filter).sort({ createdAt: 1 }));
+});
+
+router.get("/issues/:id", async (req, res) => {
+  const i = await Issue.findById(req.params.id);
+  const mine = i && String(i.uid) === String(req.user._id) && !i.hidden;
+  if (!i || !(isAdminUser(req.user) || mine)) return missing(res, "Issue not found.");
+  res.json(i);
 });
 
 router.post("/issues", async (req, res) => {
