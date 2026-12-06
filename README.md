@@ -152,7 +152,7 @@ Add images to `docs/screenshots/` and link them here:
 
 ## Deployment / demo link
 
-_Add the hosted URL here, or write “local demo” and follow the run steps above._
+Live site: https://lab-track-project.vercel.app/
 
 ## Maintenance notes
 
