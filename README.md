@@ -28,7 +28,7 @@ Borrowing and returning of laboratory equipment is handled verbally, with no log
 
 ## Features
 
-- Sign up with a CvSU email (`@cvsu.edu.ph`) and sign in (JWT token, passwords hashed with bcrypt)
+- Sign up with a CvSU email (`@cvsu.edu.ph`) and sign in (signed login token that lasts 8 hours and is kept across tabs, passwords hashed with bcrypt)
 - Equipment list with search and filters, plus a detail page for each item
 - Borrow request form with validation (dates, quantity, stock)
 - Issue report form (hardware or software)
