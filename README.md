@@ -7,7 +7,7 @@ LabTrack is a web app for the CEIT laboratories at Cavite State University. Stud
 
 ## Problem and users
 
-The full proposal is in `docs/` (LabTrack_Final_Project_Proposal_Revised_v2.docx).
+The full proposal is in `docs/` (LabTrack_Final_Project_Proposal.docx).
 
 
 Borrowing and returning of laboratory equipment is handled verbally, with no logbook or formal record, so it is hard to know what is borrowed, by whom, and when it is due. Damaged equipment and missing software also go unreported.
@@ -138,7 +138,15 @@ Status codes: 200 OK, 201 created, 400 invalid input, 401 not signed in, 403 not
 
 ## Testing notes
 
-The full test plan and result tables are in [docs/TESTING.md](docs/TESTING.md): the React workflow, every API operation (valid input, invalid input, missing record, empty result), and a check that data survives a server restart.
+The test plan and result tables are in [docs/TESTING.md](docs/TESTING.md). Screenshots of the results are in `docs/screenshots/testing/`.
+
+What was tested:
+
+- **React workflow:** sign up, sign in (valid and invalid), equipment list and search, detail page, borrow request (valid and invalid), admin add / edit / delete equipment, the not-found page, a phone-sized viewport, and the error state when the API is stopped.
+- **API operations (equipment resource):** GET all, GET by id, POST, PUT and DELETE with Thunder Client, each with valid input, invalid input (400) and a missing record (404), plus an empty result (a new user's borrow requests).
+- **Persistence:** a record created before a server restart is still returned after the restart.
+
+To repeat the API tests, import `docs/LabTrack-Thunder-Collection.json` in Thunder Client (Collections > menu > Import), create an environment with the variables `baseUrl`, `userToken`, `adminToken`, `equipId` and `persistId`, then send the requests in order. The tests need an admin account (see the install steps above).
 
 ## Screenshots
 

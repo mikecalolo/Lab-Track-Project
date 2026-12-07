@@ -1,0 +1,562 @@
+{
+    "clientName": "Thunder Client",
+    "collectionName": "LabTrack API Tests",
+    "collectionId": "9e3e8f86-8ff0-498c-a7e0-934d8eccc3e2",
+    "dateExported": "2026-12-07T06:48:19.197Z",
+    "version": "1.4",
+    "folders": [
+        {
+            "_id": "052082b0-2502-4a34-9085-06ed4b484bc5",
+            "name": "1 Login",
+            "containerId": "",
+            "created": "2026-12-07T06:31:07.494Z",
+            "sortNum": 10000
+        },
+        {
+            "_id": "55f0daf6-f9c9-47a9-824c-d48e429d9b68",
+            "name": "2 Equipment CRUD",
+            "containerId": "",
+            "created": "2026-12-07T06:31:07.495Z",
+            "sortNum": 20000
+        },
+        {
+            "_id": "7e11491e-e771-4c82-8a8e-bc22774a1ed0",
+            "name": "3 Empty result",
+            "containerId": "",
+            "created": "2026-12-07T06:31:07.496Z",
+            "sortNum": 30000
+        },
+        {
+            "_id": "c63e2d19-3f3a-4ed3-ad95-e916b5574694",
+            "name": "4 Persistence",
+            "containerId": "",
+            "created": "2026-12-07T06:31:07.497Z",
+            "sortNum": 40000
+        },
+        {
+            "_id": "48e04e5e-33eb-49a1-8652-2cd8d07a0d15",
+            "name": "5 Delete equipment",
+            "containerId": "",
+            "created": "2026-12-07T06:31:07.498Z",
+            "sortNum": 50000
+        }
+    ],
+    "requests": [
+        {
+            "_id": "d716398b-63f9-4b07-adb6-56dfee28e7a0",
+            "colId": "9e3e8f86-8ff0-498c-a7e0-934d8eccc3e2",
+            "containerId": "052082b0-2502-4a34-9085-06ed4b484bc5",
+            "name": "L1 Register student (201)",
+            "url": "{{baseUrl}}/register",
+            "method": "POST",
+            "sortNum": 10000,
+            "created": "2026-12-07T06:31:07.494Z",
+            "modified": "2026-12-07T06:31:07.494Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{",
+                    "  \"name\": \"Student One\",",
+                    "  \"email\": \"student1@cvsu.edu.ph\",",
+                    "  \"password\": \"Test12345\",",
+                    "  \"role\": \"Student\",",
+                    "  \"course\": \"BSIT\",",
+                    "  \"section\": \"3-4\"",
+                    "}"
+                ],
+                "form": []
+            },
+            "tests": [
+                {
+                    "type": "res-code",
+                    "custom": "",
+                    "action": "equal",
+                    "value": "201"
+                }
+            ]
+        },
+        {
+            "_id": "41666217-5cc7-4530-9660-776b61950196",
+            "colId": "9e3e8f86-8ff0-498c-a7e0-934d8eccc3e2",
+            "containerId": "55f0daf6-f9c9-47a9-824c-d48e429d9b68",
+            "name": "E1 GET all equipment (200)",
+            "url": "{{baseUrl}}/equipment",
+            "method": "GET",
+            "sortNum": 10000,
+            "created": "2026-12-07T06:31:07.497Z",
+            "modified": "2026-12-07T06:31:07.497Z",
+            "headers": [],
+            "auth": {
+                "type": "bearer",
+                "bearer": "{{userToken}}"
+            },
+            "tests": [
+                {
+                    "type": "res-code",
+                    "custom": "",
+                    "action": "equal",
+                    "value": "200"
+                }
+            ]
+        },
+        {
+            "_id": "53b578f5-0d5e-441a-acff-c45883999a9d",
+            "colId": "9e3e8f86-8ff0-498c-a7e0-934d8eccc3e2",
+            "containerId": "7e11491e-e771-4c82-8a8e-bc22774a1ed0",
+            "name": "R1 GET my borrow requests, empty result (200, [])",
+            "url": "{{baseUrl}}/requests",
+            "method": "GET",
+            "sortNum": 10000,
+            "created": "2026-12-07T06:31:07.505Z",
+            "modified": "2026-12-07T06:31:07.505Z",
+            "headers": [],
+            "auth": {
+                "type": "bearer",
+                "bearer": "{{userToken}}"
+            },
+            "tests": [
+                {
+                    "type": "res-code",
+                    "custom": "",
+                    "action": "equal",
+                    "value": "200"
+                }
+            ]
+        },
+        {
+            "_id": "5c774558-1b93-4622-8a79-9ecb4220fa8b",
+            "colId": "9e3e8f86-8ff0-498c-a7e0-934d8eccc3e2",
+            "containerId": "c63e2d19-3f3a-4ed3-ad95-e916b5574694",
+            "name": "P1 Create equipment for restart test (201, saves persistId)",
+            "url": "{{baseUrl}}/equipment",
+            "method": "POST",
+            "sortNum": 10000,
+            "created": "2026-12-07T06:31:07.506Z",
+            "modified": "2026-12-07T06:31:07.506Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{",
+                    "  \"name\": \"Persistence Test Item\",",
+                    "  \"cat\": \"Other\",",
+                    "  \"serial\": \"PERSIST-0001\",",
+                    "  \"room\": \"CEIT Lab 1\",",
+                    "  \"total\": 1,",
+                    "  \"cond\": \"Good\",",
+                    "  \"desc\": \"Check after restart\"",
+                    "}"
+                ],
+                "form": []
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "{{adminToken}}"
+            },
+            "tests": [
+                {
+                    "type": "res-code",
+                    "custom": "",
+                    "action": "equal",
+                    "value": "201"
+                },
+                {
+                    "type": "set-env-var",
+                    "custom": "json.id",
+                    "action": "setto",
+                    "value": "{{persistId}}"
+                }
+            ]
+        },
+        {
+            "_id": "416f55a1-b244-4431-994b-53887efceb93",
+            "colId": "9e3e8f86-8ff0-498c-a7e0-934d8eccc3e2",
+            "containerId": "48e04e5e-33eb-49a1-8652-2cd8d07a0d15",
+            "name": "E9 DELETE equipment (200)",
+            "url": "{{baseUrl}}/equipment/{{equipId}}",
+            "method": "DELETE",
+            "sortNum": 10000,
+            "created": "2026-12-07T06:31:07.508Z",
+            "modified": "2026-12-07T06:31:07.508Z",
+            "headers": [],
+            "auth": {
+                "type": "bearer",
+                "bearer": "{{adminToken}}"
+            },
+            "tests": [
+                {
+                    "type": "res-code",
+                    "custom": "",
+                    "action": "equal",
+                    "value": "200"
+                }
+            ]
+        },
+        {
+            "_id": "b2efeca8-2d28-48a5-ae79-e411768f0863",
+            "colId": "9e3e8f86-8ff0-498c-a7e0-934d8eccc3e2",
+            "containerId": "052082b0-2502-4a34-9085-06ed4b484bc5",
+            "name": "L2 Login student (saves userToken)",
+            "url": "{{baseUrl}}/login",
+            "method": "POST",
+            "sortNum": 20000,
+            "created": "2026-12-07T06:31:07.495Z",
+            "modified": "2026-12-07T06:31:07.495Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{",
+                    "  \"email\": \"student1@cvsu.edu.ph\",",
+                    "  \"password\": \"Test12345\"",
+                    "}"
+                ],
+                "form": []
+            },
+            "tests": [
+                {
+                    "type": "res-code",
+                    "custom": "",
+                    "action": "equal",
+                    "value": "200"
+                },
+                {
+                    "type": "set-env-var",
+                    "custom": "json.token",
+                    "action": "setto",
+                    "value": "{{userToken}}"
+                }
+            ]
+        },
+        {
+            "_id": "36b15de4-19a6-48de-b458-7131b54571e9",
+            "colId": "9e3e8f86-8ff0-498c-a7e0-934d8eccc3e2",
+            "containerId": "55f0daf6-f9c9-47a9-824c-d48e429d9b68",
+            "name": "E2 POST equipment valid (201, saves equipId)",
+            "url": "{{baseUrl}}/equipment",
+            "method": "POST",
+            "sortNum": 20000,
+            "created": "2026-12-07T06:31:07.498Z",
+            "modified": "2026-12-07T06:31:07.498Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{",
+                    "  \"name\": \"Test Oscilloscope\",",
+                    "  \"cat\": \"Electronics\",",
+                    "  \"serial\": \"TEST-0001\",",
+                    "  \"room\": \"CEIT Lab 2\",",
+                    "  \"total\": 3,",
+                    "  \"cond\": \"Good\",",
+                    "  \"desc\": \"For testing\"",
+                    "}"
+                ],
+                "form": []
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "{{adminToken}}"
+            },
+            "tests": [
+                {
+                    "type": "res-code",
+                    "custom": "",
+                    "action": "equal",
+                    "value": "201"
+                },
+                {
+                    "type": "set-env-var",
+                    "custom": "json.id",
+                    "action": "setto",
+                    "value": "{{equipId}}"
+                }
+            ]
+        },
+        {
+            "_id": "68b19574-082b-4846-809d-fe943c868c66",
+            "colId": "9e3e8f86-8ff0-498c-a7e0-934d8eccc3e2",
+            "containerId": "c63e2d19-3f3a-4ed3-ad95-e916b5574694",
+            "name": "P2 GET it AFTER server restart (run by hand, 200)",
+            "url": "{{baseUrl}}/equipment/{{persistId}}",
+            "method": "GET",
+            "sortNum": 20000,
+            "created": "2026-12-07T06:31:07.507Z",
+            "modified": "2026-12-07T06:31:07.507Z",
+            "headers": [],
+            "auth": {
+                "type": "bearer",
+                "bearer": "{{adminToken}}"
+            },
+            "tests": [
+                {
+                    "type": "res-code",
+                    "custom": "",
+                    "action": "equal",
+                    "value": "200"
+                }
+            ]
+        },
+        {
+            "_id": "f780ba46-9d49-473c-be96-df04df5d660c",
+            "colId": "9e3e8f86-8ff0-498c-a7e0-934d8eccc3e2",
+            "containerId": "48e04e5e-33eb-49a1-8652-2cd8d07a0d15",
+            "name": "E10 DELETE equipment again (404)",
+            "url": "{{baseUrl}}/equipment/{{equipId}}",
+            "method": "DELETE",
+            "sortNum": 20000,
+            "created": "2026-12-07T06:31:07.509Z",
+            "modified": "2026-12-07T06:31:07.509Z",
+            "headers": [],
+            "auth": {
+                "type": "bearer",
+                "bearer": "{{adminToken}}"
+            },
+            "tests": [
+                {
+                    "type": "res-code",
+                    "custom": "",
+                    "action": "equal",
+                    "value": "404"
+                }
+            ]
+        },
+        {
+            "_id": "3ba010f4-c886-4029-b59d-2fc69c098b38",
+            "colId": "9e3e8f86-8ff0-498c-a7e0-934d8eccc3e2",
+            "containerId": "052082b0-2502-4a34-9085-06ed4b484bc5",
+            "name": "L3 Login admin (saves adminToken)",
+            "url": "{{baseUrl}}/login",
+            "method": "POST",
+            "sortNum": 30000,
+            "created": "2026-12-07T06:31:07.496Z",
+            "modified": "2026-12-07T06:31:07.496Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{",
+                    "  \"email\": \"comlab@cvsu.edu.ph\",",
+                    "  \"password\": \"admin123\"",
+                    "}"
+                ],
+                "form": []
+            },
+            "tests": [
+                {
+                    "type": "res-code",
+                    "custom": "",
+                    "action": "equal",
+                    "value": "200"
+                },
+                {
+                    "type": "set-env-var",
+                    "custom": "json.token",
+                    "action": "setto",
+                    "value": "{{adminToken}}"
+                }
+            ]
+        },
+        {
+            "_id": "5b94a6e3-a9cf-4d40-b975-ad854b62f52d",
+            "colId": "9e3e8f86-8ff0-498c-a7e0-934d8eccc3e2",
+            "containerId": "55f0daf6-f9c9-47a9-824c-d48e429d9b68",
+            "name": "E3 GET equipment by id (200)",
+            "url": "{{baseUrl}}/equipment/{{equipId}}",
+            "method": "GET",
+            "sortNum": 30000,
+            "created": "2026-12-07T06:31:07.499Z",
+            "modified": "2026-12-07T06:31:07.499Z",
+            "headers": [],
+            "auth": {
+                "type": "bearer",
+                "bearer": "{{userToken}}"
+            },
+            "tests": [
+                {
+                    "type": "res-code",
+                    "custom": "",
+                    "action": "equal",
+                    "value": "200"
+                }
+            ]
+        },
+        {
+            "_id": "555687ff-b52c-4d29-a11c-57c471c0d156",
+            "colId": "9e3e8f86-8ff0-498c-a7e0-934d8eccc3e2",
+            "containerId": "55f0daf6-f9c9-47a9-824c-d48e429d9b68",
+            "name": "E4 GET equipment missing id (404)",
+            "url": "{{baseUrl}}/equipment/000000000000000000000000",
+            "method": "GET",
+            "sortNum": 40000,
+            "created": "2026-12-07T06:31:07.500Z",
+            "modified": "2026-12-07T06:31:07.500Z",
+            "headers": [],
+            "auth": {
+                "type": "bearer",
+                "bearer": "{{userToken}}"
+            },
+            "tests": [
+                {
+                    "type": "res-code",
+                    "custom": "",
+                    "action": "equal",
+                    "value": "404"
+                }
+            ]
+        },
+        {
+            "_id": "4109cbbb-64bb-46ed-9892-bb0fcce21f58",
+            "colId": "9e3e8f86-8ff0-498c-a7e0-934d8eccc3e2",
+            "containerId": "55f0daf6-f9c9-47a9-824c-d48e429d9b68",
+            "name": "E5 POST equipment invalid (400)",
+            "url": "{{baseUrl}}/equipment",
+            "method": "POST",
+            "sortNum": 50000,
+            "created": "2026-12-07T06:31:07.501Z",
+            "modified": "2026-12-07T06:31:07.501Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{",
+                    "  \"cat\": \"Electronics\",",
+                    "  \"serial\": \"X1\",",
+                    "  \"room\": \"CEIT Lab 2\",",
+                    "  \"total\": 3",
+                    "}"
+                ],
+                "form": []
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "{{adminToken}}"
+            },
+            "tests": [
+                {
+                    "type": "res-code",
+                    "custom": "",
+                    "action": "equal",
+                    "value": "400"
+                }
+            ]
+        },
+        {
+            "_id": "30cecc99-3a5e-438e-ae27-827512f02f78",
+            "colId": "9e3e8f86-8ff0-498c-a7e0-934d8eccc3e2",
+            "containerId": "55f0daf6-f9c9-47a9-824c-d48e429d9b68",
+            "name": "E6 PUT equipment valid (200)",
+            "url": "{{baseUrl}}/equipment/{{equipId}}",
+            "method": "PUT",
+            "sortNum": 60000,
+            "created": "2026-12-07T06:31:07.502Z",
+            "modified": "2026-12-07T06:31:07.502Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{",
+                    "  \"name\": \"Test Oscilloscope\",",
+                    "  \"cat\": \"Electronics\",",
+                    "  \"serial\": \"TEST-0001\",",
+                    "  \"room\": \"CEIT Lab 2\",",
+                    "  \"total\": 5,",
+                    "  \"cond\": \"Good\",",
+                    "  \"desc\": \"Updated\"",
+                    "}"
+                ],
+                "form": []
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "{{adminToken}}"
+            },
+            "tests": [
+                {
+                    "type": "res-code",
+                    "custom": "",
+                    "action": "equal",
+                    "value": "200"
+                }
+            ]
+        },
+        {
+            "_id": "99685b22-97b9-41e3-8f19-702ee79b8861",
+            "colId": "9e3e8f86-8ff0-498c-a7e0-934d8eccc3e2",
+            "containerId": "55f0daf6-f9c9-47a9-824c-d48e429d9b68",
+            "name": "E7 PUT equipment invalid (400)",
+            "url": "{{baseUrl}}/equipment/{{equipId}}",
+            "method": "PUT",
+            "sortNum": 70000,
+            "created": "2026-12-07T06:31:07.503Z",
+            "modified": "2026-12-07T06:31:07.503Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{",
+                    "  \"name\": \"\",",
+                    "  \"cat\": \"Electronics\",",
+                    "  \"serial\": \"TEST-0001\",",
+                    "  \"room\": \"CEIT Lab 2\",",
+                    "  \"total\": 5",
+                    "}"
+                ],
+                "form": []
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "{{adminToken}}"
+            },
+            "tests": [
+                {
+                    "type": "res-code",
+                    "custom": "",
+                    "action": "equal",
+                    "value": "400"
+                }
+            ]
+        },
+        {
+            "_id": "83524ba0-b73a-4a9a-b7c6-3c47e7960fa3",
+            "colId": "9e3e8f86-8ff0-498c-a7e0-934d8eccc3e2",
+            "containerId": "55f0daf6-f9c9-47a9-824c-d48e429d9b68",
+            "name": "E8 PUT equipment missing id (404)",
+            "url": "{{baseUrl}}/equipment/000000000000000000000000",
+            "method": "PUT",
+            "sortNum": 80000,
+            "created": "2026-12-07T06:31:07.504Z",
+            "modified": "2026-12-07T06:31:07.504Z",
+            "headers": [],
+            "body": {
+                "type": "json",
+                "raw": [
+                    "{",
+                    "  \"name\": \"Test Oscilloscope\",",
+                    "  \"cat\": \"Electronics\",",
+                    "  \"serial\": \"TEST-0001\",",
+                    "  \"room\": \"CEIT Lab 2\",",
+                    "  \"total\": 5,",
+                    "  \"cond\": \"Good\",",
+                    "  \"desc\": \"Updated\"",
+                    "}"
+                ],
+                "form": []
+            },
+            "auth": {
+                "type": "bearer",
+                "bearer": "{{adminToken}}"
+            },
+            "tests": [
+                {
+                    "type": "res-code",
+                    "custom": "",
+                    "action": "equal",
+                    "value": "404"
+                }
+            ]
+        }
+    ],
+    "ref": "AATbmSEzlbHImM8k3fYpaX3G3FMcwoWzEkKCX6s4o5zDv8PozA_EEzJdUa5ovPuw8JLsfhp4957xZKhjUulMZQ"
+}
